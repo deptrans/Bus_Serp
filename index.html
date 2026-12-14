@@ -39,22 +39,15 @@
 </head>
 <body class="flex h-screen overflow-hidden">
 
-    <!-- ЭКРАН АВТОРИЗАЦИИ -->
-    <div id="authModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[70] flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-md max-h-[95vh] overflow-y-auto">
+    <!-- ОКНО АВТОРИЗАЦИИ (необязательное, открывается по кнопке) -->
+    <div id="authModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 w-full max-w-md max-h-[95vh] overflow-y-auto relative">
+            <button onclick="closeAuthModal()" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
             <div class="flex items-center gap-3 mb-5">
                 <div class="bg-blue-600 text-white p-2.5 rounded-xl"><i class="fa-solid fa-bus text-xl"></i></div>
                 <div>
                     <h1 class="font-bold text-xl text-slate-800">Автовокзал г. Серпов</h1>
                     <p class="text-xs text-slate-500">Пассажирские перевозки</p>
-                </div>
-            </div>
-
-            <div class="mb-5">
-                <div class="text-xs text-slate-500 mb-1">Экран</div>
-                <div class="flex gap-2 bg-slate-100 p-1 rounded-lg">
-                    <button type="button" onclick="setAuthScreen('desktop')" id="authScreenDesktop" class="flex-1 py-1.5 rounded-md text-sm font-medium bg-white shadow text-slate-800"><i class="fa-solid fa-desktop mr-1"></i>ПК</button>
-                    <button type="button" onclick="setAuthScreen('mobile')" id="authScreenMobile" class="flex-1 py-1.5 rounded-md text-sm font-medium text-slate-500"><i class="fa-solid fa-mobile-screen mr-1"></i>Телефон</button>
                 </div>
             </div>
 
@@ -88,6 +81,10 @@
                     <label class="block text-sm text-slate-600 mb-1">Имя (необязательно)</label>
                     <input type="text" id="regName" placeholder="Ваше имя" class="w-full border rounded-lg px-3 py-2 focus:outline-blue-500">
                 </div>
+                <div>
+                    <label class="block text-sm text-slate-600 mb-1">Ключ владельца (если регистрируетесь как владелец)</label>
+                    <input type="password" id="regOwnerKey" placeholder="Оставьте пустым для обычного пользователя" class="w-full border rounded-lg px-3 py-2 focus:outline-blue-500">
+                </div>
                 <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition">Зарегистрироваться</button>
             </form>
         </div>
@@ -109,6 +106,7 @@
                 <a href="#" onclick="switchTab('routes')" id="nav-routes" class="nav-item active flex items-center gap-3 px-4 py-2.5 rounded-lg"><i class="fa-solid fa-house w-5"></i> Рейсы и билеты</a>
                 <a href="#" onclick="switchTab('directions')" id="nav-directions" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg"><i class="fa-solid fa-route w-5"></i> Маршруты</a>
                 <a href="#" onclick="switchTab('carriers')" id="nav-carriers" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg"><i class="fa-solid fa-truck w-5"></i> Перевозчики</a>
+                <a href="#" id="nav-finance" onclick="switchTab('finance')" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg"><i class="fa-solid fa-coins w-5"></i> Финансы ТК</a>
                 <a href="#" id="nav-users" onclick="switchTab('users')" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg hidden"><i class="fa-solid fa-users-gear w-5"></i> Пользователи</a>
                 <a href="#" id="nav-admin" onclick="switchTab('admin')" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg hidden"><i class="fa-solid fa-gears w-5"></i> Настройки (админ)</a>
                 <a href="#" onclick="switchTab('routes'); setTimeout(()=>document.getElementById('reviewsBlock').scrollIntoView({behavior:'smooth'}),100)" class="nav-item flex items-center gap-3 px-4 py-2.5 rounded-lg"><i class="fa-regular fa-star w-5"></i> Отзывы и жалобы</a>
@@ -149,9 +147,9 @@
                     <span id="notifBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">0</span>
                 </div>
 
-                <button onclick="openProfileModal()" class="flex items-center gap-2 hover:bg-slate-50 rounded-lg px-2 py-1">
-                    <div id="userAvatar" class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs">ИВ</div>
-                    <span class="text-sm font-medium hidden sm:inline" id="userLabel">Владелец (И. Петров)</span>
+                <button onclick="openProfileOrAuth()" class="flex items-center gap-2 hover:bg-slate-50 rounded-lg px-2 py-1">
+                    <div id="userAvatar" class="w-8 h-8 rounded-full bg-slate-400 text-white flex items-center justify-center font-bold text-xs">Г</div>
+                    <span class="text-sm font-medium hidden sm:inline" id="userLabel">Гость</span>
                 </button>
             </div>
         </header>
@@ -168,8 +166,7 @@
                     </div>
                     <div class="flex gap-2 sm:gap-3 flex-wrap">
                         <button onclick="exportData()" class="bg-white border px-3 sm:px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-50"><i class="fa-solid fa-download mr-1"></i> JSON</button>
-                        <button onclick="clearClients()" class="bg-white border border-amber-300 text-amber-700 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-50" title="Сбросить клиентов"><i class="fa-solid fa-user-slash mr-1"></i> Очистить клиентов</button>
-                        <button onclick="clearTickets()" class="bg-white border border-red-300 text-red-700 px-3 sm:px-4 py-2 rounded-lg text-sm font-medium hover:bg-red-50" title="Обнулить все билеты и продажи"><i class="fa-solid fa-ticket mr-1"></i> Очистить билеты</button>
+                        <button onclick="openAuthModal()" class="bg-white border px-3 sm:px-4 py-2 rounded-lg text-sm font-medium hover:bg-slate-50"><i class="fa-solid fa-right-to-bracket mr-1"></i> Войти</button>
                         <button onclick="openAddRouteModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-4 py-2 rounded-lg text-sm font-medium shadow-sm"><i class="fa-solid fa-plus mr-1"></i> Рейс</button>
                     </div>
                 </div>
@@ -296,6 +293,19 @@
                 </div>
                 <div id="carriersTotal" class="mb-4 text-sm text-slate-600"></div>
                 <div id="carriersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- ВКЛАДКА: ФИНАНСЫ ТК -->
+            <div id="tab-finance" class="hidden">
+                <div class="mb-4">
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-800">Финансы ТК</h1>
+                    <p class="text-sm text-slate-500">Доходы, комиссии и выплаты по каждому перевозчику (ТК)</p>
+                </div>
+                <div id="financeSummary" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6"></div>
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-5">
+                    <h3 class="font-bold text-slate-800 mb-3">Детализация по транспортным компаниям</h3>
+                    <div id="financeList" class="space-y-4"></div>
+                </div>
             </div>
 
             <!-- ВКЛАДКА: ПОЛЬЗОВАТЕЛИ -->
@@ -545,7 +555,7 @@
                     <label class="block text-slate-600 mb-1">Имя</label>
                     <input type="text" id="profileName" class="w-full border rounded-lg px-3 py-2">
                 </div>
-                <div>
+                <div id="profilePasswordBlock">
                     <label class="block text-slate-600 mb-1">Новый пароль (необязательно)</label>
                     <input type="password" id="profilePassword" class="w-full border rounded-lg px-3 py-2">
                 </div>
@@ -574,6 +584,15 @@
     </div>
 
     <script>
+        // ===== ВЛАДЕЛЕЦ: НЕУЯЗВИМЫЕ ДАННЫЕ (задайте свои) =====
+        const OWNER_CREDENTIALS = {
+            username: "admin",
+            password: "S3rp0v#Owner!2025",   // <-- СМЕНИТЕ НА СВОЙ ПАРОЛЬ
+            name: "И. Петров"
+        };
+        // Секретный ключ для регистрации владельцем
+        const OWNER_REGISTER_KEY = "SERPV-OWNER-KEY-2025"; // <-- СМЕНИТЕ НА СВОЙ КЛЮЧ
+
         const defaultState = {
             commissionRate: 10,
             defaultPrice: 1500,
@@ -611,7 +630,7 @@
             users: []
         };
 
-        let state = JSON.parse(localStorage.getItem('serpov_bus_state_v11')) || defaultState;
+        let state = JSON.parse(localStorage.getItem('serpov_bus_state_v12')) || defaultState;
         if (!state.users) state.users = [];
         if (!state.carriers) state.carriers = defaultState.carriers;
         if (!state.directions) state.directions = defaultState.directions;
@@ -637,7 +656,8 @@
 
         const names = ["Соколов Иван", "Морозов Павел", "Новикова Ольга", "Лебедев Артем", "Козлова Дарья", "Виноградов Максим", "Егорова Светлана", "Федоров Илья"];
 
-        let currentUser = null;
+        // По умолчанию — гость (авторизация не обязательна)
+        let currentUser = { username: "guest", name: "Гость", isOwner: false, isGuest: true };
         let aiTimer = null;
 
         // ---------- МСК ВРЕМЯ ----------
@@ -664,10 +684,7 @@
                 hour: '2-digit', minute: '2-digit'
             }).formatToParts(now);
             const get = t => parts.find(p => p.type === t)?.value || '';
-            return {
-                date: `${get('year')}-${get('month')}-${get('day')}`,
-                time: `${get('hour')}:${get('minute')}`
-            };
+            return { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
         }
         setInterval(() => {
             const el = document.getElementById('mskTime');
@@ -675,19 +692,19 @@
         }, 1000);
 
         function saveState() {
-            localStorage.setItem('serpov_bus_state_v11', JSON.stringify(state));
+            localStorage.setItem('serpov_bus_state_v12', JSON.stringify(state));
             renderAll();
         }
 
-        // ---------- ВЫБОР ЭКРАНА ПРИ ВХОДЕ ----------
-        let pendingScreenMode = localStorage.getItem('serpov_screen_mode') || 'desktop';
-        function setAuthScreen(mode) {
-            pendingScreenMode = mode;
-            document.getElementById('authScreenDesktop').className = "flex-1 py-1.5 rounded-md text-sm font-medium " + (mode === 'desktop' ? "bg-white shadow text-slate-800" : "text-slate-500");
-            document.getElementById('authScreenMobile').className = "flex-1 py-1.5 rounded-md text-sm font-medium " + (mode === 'mobile' ? "bg-white shadow text-slate-800" : "text-slate-500");
+        // ---------- АВТОРИЗАЦИЯ (необязательная) ----------
+        function openAuthModal() {
+            document.getElementById('authModal').classList.remove('hidden');
+            document.getElementById('authModal').classList.add('flex');
         }
-
-        // ---------- АВТОРИЗАЦИЯ ----------
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+            document.getElementById('authModal').classList.remove('flex');
+        }
         function setAuthMode(mode) {
             const loginForm = document.getElementById('loginForm');
             const regForm = document.getElementById('registerForm');
@@ -710,16 +727,22 @@
             e.preventDefault();
             const u = document.getElementById('loginUsername').value.trim();
             const p = document.getElementById('loginPassword').value;
-            if (u === 'admin' && p === '1234') {
-                currentUser = { username: 'admin', name: 'И. Петров', isOwner: true };
-                enterApp();
+
+            // Владелец проверяется по константам (не из localStorage)
+            if (u === OWNER_CREDENTIALS.username && p === OWNER_CREDENTIALS.password) {
+                currentUser = { username: OWNER_CREDENTIALS.username, name: OWNER_CREDENTIALS.name, isOwner: true, isGuest: false };
+                closeAuthModal();
+                updateUserUI();
+                applyRoleVisibility();
                 return;
             }
             const found = state.users.find(x => x.username === u && x.password === p);
             if (!found) { alert('Неверный логин или пароль!'); return; }
             if (found.blocked) { alert('Ваш аккаунт заблокирован владельцем.'); return; }
-            currentUser = { username: found.username, name: found.name || found.username, isOwner: false };
-            enterApp();
+            currentUser = { username: found.username, name: found.name || found.username, isOwner: !!found.owner, isGuest: false };
+            closeAuthModal();
+            updateUserUI();
+            applyRoleVisibility();
         });
 
         document.getElementById('registerForm').addEventListener('submit', (e) => {
@@ -727,37 +750,61 @@
             const u = document.getElementById('regUsername').value.trim();
             const p = document.getElementById('regPassword').value;
             const n = document.getElementById('regName').value.trim();
+            const key = document.getElementById('regOwnerKey').value.trim();
             if (!u || !p) return;
-            if (u === 'admin' || state.users.some(x => x.username === u)) {
+            if (u === OWNER_CREDENTIALS.username || state.users.some(x => x.username === u)) {
                 alert('Пользователь с таким логином уже существует!');
                 return;
             }
-            state.users.push({ username: u, password: p, name: n, blocked: false, role: 'user' });
+            let owner = false;
+            if (key) {
+                if (key !== OWNER_REGISTER_KEY) {
+                    alert('Неверный ключ владельца!');
+                    return;
+                }
+                owner = true;
+            }
+            state.users.push({ username: u, password: p, name: n, blocked: false, role: owner ? 'owner' : 'user', owner });
             saveState();
-            alert('Регистрация успешна! Теперь войдите.');
+            alert(owner ? 'Регистрация владельца успешна! Теперь войдите.' : 'Регистрация успешна! Теперь войдите.');
             setAuthMode('login');
             document.getElementById('loginUsername').value = u;
             document.getElementById('loginPassword').value = p;
         });
 
-        function enterApp() {
-            document.getElementById('authModal').classList.add('hidden');
-            localStorage.setItem('serpov_screen_mode', pendingScreenMode);
-            applyScreenMode();
-            updateUserUI();
-            document.getElementById('nav-users').classList.toggle('hidden', !currentUser.isOwner);
-            document.getElementById('nav-admin').classList.toggle('hidden', !currentUser.isOwner);
-            startAISimulation();
+        function openProfileOrAuth() {
+            if (currentUser && !currentUser.isGuest) {
+                openProfileModal();
+            } else {
+                openAuthModal();
+            }
+        }
+
+        function applyRoleVisibility() {
+            const isOwner = !!currentUser.isOwner;
+            document.getElementById('nav-users').classList.toggle('hidden', !isOwner);
+            document.getElementById('nav-admin').classList.toggle('hidden', !isOwner);
+            // Финансы ТК доступны владельцу
+            document.getElementById('nav-finance').classList.toggle('hidden', !isOwner);
         }
 
         function updateUserUI() {
             if (!currentUser) return;
+            if (currentUser.isGuest) {
+                document.getElementById('userLabel').innerText = "Гость";
+                document.getElementById('userAvatar').innerText = "Г";
+                return;
+            }
             document.getElementById('userLabel').innerText = currentUser.isOwner ? `Владелец (${currentUser.name})` : currentUser.name;
             const initials = currentUser.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
             document.getElementById('userAvatar').innerText = initials || "U";
         }
 
-        function logout() { location.reload(); }
+        function logout() {
+            currentUser = { username: "guest", name: "Гость", isOwner: false, isGuest: true };
+            updateUserUI();
+            applyRoleVisibility();
+        }
 
         // ---------- НАСТРОЙКИ ЭКРАНА ----------
         function toggleSettingsMenu() { document.getElementById('settingsMenu').classList.toggle('hidden'); }
@@ -768,12 +815,12 @@
             }
         });
 
+        let pendingScreenMode = localStorage.getItem('serpov_screen_mode') || 'desktop';
         function setScreenMode(mode) {
             localStorage.setItem('serpov_screen_mode', mode);
             applyScreenMode();
             document.getElementById('settingsMenu').classList.add('hidden');
         }
-
         function applyScreenMode() {
             const mode = localStorage.getItem('serpov_screen_mode') || 'desktop';
             const body = document.body;
@@ -804,7 +851,7 @@
 
         // ---------- ВКЛАДКИ ----------
         function switchTab(tab) {
-            ['routes', 'directions', 'carriers', 'users', 'admin'].forEach(t => {
+            ['routes', 'directions', 'carriers', 'finance', 'users', 'admin'].forEach(t => {
                 const el = document.getElementById('tab-' + t);
                 const nav = document.getElementById('nav-' + t);
                 if (el) el.classList.add('hidden');
@@ -816,6 +863,7 @@
             closeMobileSidebar();
             if (tab === 'users') renderUsers();
             if (tab === 'admin') fillAdminSettings();
+            if (tab === 'finance') renderFinance();
         }
 
         function getCarrierName(id) {
@@ -836,7 +884,6 @@
             return Math.round(routeRevenue(r) * (state.commissionRate / 100));
         }
 
-        // Парсинг даты "ДД.ММ.ГГГГ ЧЧ:ММ" -> {monthKey, monthLabel}
         const MONTHS_RU = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
         function parseDepartureMonth(dep) {
             if (!dep) return { key: "0000-00", label: "Неизвестно" };
@@ -869,6 +916,7 @@
             renderCarriers();
             renderDirections();
             renderUsers();
+            renderFinance();
         }
 
         function routeStatusClass(status) {
@@ -1037,7 +1085,6 @@
             }).join('');
         }
 
-        // ВЫРУЧКА ПЕРЕВОЗЧИКА ПО МЕСЯЦАМ
         function carrierMonthlyBreakdown(carrierId) {
             const map = {};
             state.routes.forEach(r => {
@@ -1048,7 +1095,6 @@
                 map[key].revenue += routeRevenue(r);
                 map[key].tickets += Number(r.tickets);
             });
-            // Всегда добавляем текущий месяц (МСК)
             const nowKey = (() => {
                 const parts = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit' }).formatToParts(new Date());
                 const y = parts.find(p => p.type === 'year')?.value;
@@ -1113,6 +1159,86 @@
             }
         }
 
+        // ---------- ФИНАНСЫ ТК ----------
+        function renderFinance() {
+            const summaryEl = document.getElementById('financeSummary');
+            const listEl = document.getElementById('financeList');
+            if (!summaryEl || !listEl) return;
+
+            let totalGross = 0, totalComm = 0, totalPay = 0, totalTicketsAll = 0;
+            const carrierStats = state.carriers.map(c => {
+                const routes = state.routes.filter(r => r.carrierId === c.id && r.status !== 'Отменен');
+                const gross = routes.reduce((s, r) => s + routeRevenue(r), 0);
+                const comm = Math.round(gross * state.commissionRate / 100);
+                const payout = gross - comm;
+                const tickets = routes.reduce((s, r) => s + Number(r.tickets), 0);
+                const refunds = state.refunds.filter(rf => routes.some(r => r.id === rf.routeId)).reduce((s, rf) => s + Number(rf.amount), 0);
+                totalGross += gross; totalComm += comm; totalPay += payout; totalTicketsAll += tickets;
+                const monthly = carrierMonthlyBreakdown(c.id);
+                return { c, routes, gross, comm, payout, tickets, refunds, monthly };
+            }).sort((a,b) => b.gross - a.gross);
+
+            summaryEl.innerHTML = `
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                    <div class="text-xs text-slate-500">Общий доход ТК (выручка)</div>
+                    <div class="text-2xl font-bold text-slate-800">${totalGross.toLocaleString('ru-RU')} ₽</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                    <div class="text-xs text-slate-500">Комиссия организаций (касса)</div>
+                    <div class="text-2xl font-bold text-rose-600">${totalComm.toLocaleString('ru-RU')} ₽</div>
+                    <div class="text-[10px] text-slate-400">ставка ${state.commissionRate}%</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                    <div class="text-xs text-slate-500">К выплате перевозчикам</div>
+                    <div class="text-2xl font-bold text-emerald-700">${totalPay.toLocaleString('ru-RU')} ₽</div>
+                </div>
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100">
+                    <div class="text-xs text-slate-500">Всего билетов</div>
+                    <div class="text-2xl font-bold text-slate-800">${totalTicketsAll.toLocaleString('ru-RU')}</div>
+                </div>
+            `;
+
+            listEl.innerHTML = carrierStats.map(s => {
+                const monthlyHtml = s.monthly.map(m => {
+                    const mComm = Math.round(m.revenue * state.commissionRate / 100);
+                    const mPayout = m.revenue - mComm;
+                    return `
+                    <div class="flex flex-wrap justify-between items-center text-xs py-1.5 border-b border-slate-100 last:border-0">
+                        <span class="font-medium text-slate-700 w-36">${m.label}</span>
+                        <span class="text-slate-600">Доход: <b>${m.revenue.toLocaleString('ru-RU')} ₽</b></span>
+                        <span class="text-rose-600">Комиссия: ${mComm.toLocaleString('ru-RU')} ₽</span>
+                        <span class="text-emerald-700">К выплате: ${mPayout.toLocaleString('ru-RU')} ₽</span>
+                    </div>`;
+                }).join('');
+
+                return `
+                <div class="border border-slate-200 rounded-xl p-4">
+                    <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+                        <div>
+                            <div class="font-bold text-slate-800">${s.c.name}</div>
+                            <div class="text-xs text-slate-500">${s.c.phone || '—'} • рейсов: ${s.routes.length} • билетов: ${s.tickets}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-lg font-bold text-slate-800">${s.gross.toLocaleString('ru-RU')} ₽</div>
+                            <div class="text-xs text-rose-600">комиссия: ${s.comm.toLocaleString('ru-RU')} ₽</div>
+                            <div class="text-xs text-emerald-700">к выплате: ${s.payout.toLocaleString('ru-RU')} ₽</div>
+                            ${s.refunds ? `<div class="text-xs text-red-500">возвраты: ${s.refunds.toLocaleString('ru-RU')} ₽</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs mb-3">
+                        <div class="bg-slate-50 rounded p-2"><div class="text-slate-500">Доход ТК</div><div class="font-bold text-slate-800">${s.gross.toLocaleString('ru-RU')} ₽</div></div>
+                        <div class="bg-rose-50 rounded p-2"><div class="text-rose-600">Комиссия кассы</div><div class="font-bold text-rose-700">${s.comm.toLocaleString('ru-RU')} ₽</div></div>
+                        <div class="bg-emerald-50 rounded p-2"><div class="text-emerald-600">К выплате ТК</div><div class="font-bold text-emerald-700">${s.payout.toLocaleString('ru-RU')} ₽</div></div>
+                        <div class="bg-blue-50 rounded p-2"><div class="text-blue-600">Билетов</div><div class="font-bold text-blue-700">${s.tickets}</div></div>
+                    </div>
+                    <div>
+                        <div class="text-xs font-semibold text-slate-700 mb-1">По месяцам:</div>
+                        ${monthlyHtml || '<div class="text-xs text-slate-400">Нет данных</div>'}
+                    </div>
+                </div>`;
+            }).join('') || '<div class="text-xs text-slate-400">Перевозчиков пока нет.</div>';
+        }
+
         function renderReviews() {
             const container = document.getElementById('reviewsList');
             if (!state.reviews.length) {
@@ -1151,6 +1277,7 @@
 
         // ---------- ДЕЙСТВИЯ ----------
         function cancelRoute(id) {
+            if (!currentUser.isOwner) { alert('Только владелец может отменять рейсы.'); return; }
             const route = state.routes.find(r => r.id === id);
             if (!route) return;
             const refundAmount = Number(route.price) * Number(route.tickets);
@@ -1159,7 +1286,6 @@
             route.status = "Отменен";
             route.paid = false;
 
-            // Фиксируем возврат
             if (refundAmount > 0) {
                 state.refunds.unshift({
                     routeId: route.id,
@@ -1169,10 +1295,7 @@
                     date: mskNowString()
                 });
             }
-
-            // Уменьшаем общий счётчик купленных билетов на возвращённые
             state.totalTickets = Math.max(0, state.totalTickets - ticketsRefunded);
-
             route.tickets = 0;
 
             const carrier = state.carriers.find(c => c.id === route.carrierId);
@@ -1189,6 +1312,7 @@
         }
 
         function completeRoute(id) {
+            if (!currentUser.isOwner) { alert('Только владелец может завершать рейсы.'); return; }
             const route = state.routes.find(r => r.id === id);
             if (!route) return;
             route.status = "Завершен";
@@ -1239,7 +1363,7 @@
 
         function clearClients() {
             if (!currentUser.isOwner) { alert('Только владелец может очищать клиентов.'); return; }
-            if (!confirm('Очистить клиентов? Имена клиентов у рейсов сбросятся, счётчик клиентов обнулится.')) return;
+            if (!confirm('Очистить клиентов?')) return;
             state.routes.forEach(r => { r.client = "Ожидание пассажиров"; });
             state.totalTickets = 0;
             saveState();
@@ -1247,7 +1371,7 @@
 
         function clearTickets() {
             if (!currentUser.isOwner) { alert('Только владелец может очищать билеты.'); return; }
-            if (!confirm('Обнулить все билеты и продажи? Рейсы вернутся в статус «Подтверждено», выручка и комиссия обнулятся.')) return;
+            if (!confirm('Обнулить все билеты и продажи?')) return;
             state.routes.forEach(r => {
                 r.tickets = 0;
                 r.paid = true;
@@ -1310,7 +1434,7 @@
             const u = state.users[idx];
             if (!u) return;
             const newLogin = document.getElementById('editUserLogin').value.trim();
-            if (newLogin && newLogin !== u.username && (newLogin === 'admin' || state.users.some((x,i) => i !== idx && x.username === newLogin))) {
+            if (newLogin && newLogin !== u.username && (newLogin === OWNER_CREDENTIALS.username || state.users.some((x,i) => i !== idx && x.username === newLogin))) {
                 alert('Логин уже занят!'); return;
             }
             u.username = newLogin || u.username;
@@ -1321,9 +1445,17 @@
 
         // ---------- ПРОФИЛЬ ----------
         function openProfileModal() {
+            if (!currentUser || currentUser.isGuest) { openAuthModal(); return; }
             document.getElementById('profileLogin').value = currentUser.username;
-            document.getElementById('profileName').value = currentUser.isOwner ? currentUser.name : (state.users.find(x => x.username === currentUser.username)?.name || currentUser.name);
+            document.getElementById('profileName').value = currentUser.name;
             document.getElementById('profilePassword').value = '';
+            // Владельцу нельзя менять пароль через профиль (защита)
+            const passBlock = document.getElementById('profilePasswordBlock');
+            if (currentUser.isOwner) {
+                passBlock.classList.add('hidden');
+            } else {
+                passBlock.classList.remove('hidden');
+            }
             document.getElementById('profileModal').classList.remove('hidden');
             document.getElementById('profileModal').classList.add('flex');
         }
@@ -1338,15 +1470,15 @@
             const newPass = document.getElementById('profilePassword').value;
 
             if (currentUser.isOwner) {
+                // Владелец может менять только имя (логин/пароль защищены константами)
                 currentUser.name = newName || currentUser.name;
-                currentUser.username = newLogin || currentUser.username;
                 updateUserUI();
                 closeProfileModal();
                 return;
             }
             const u = state.users.find(x => x.username === currentUser.username);
             if (!u) return;
-            if (newLogin && newLogin !== u.username && (newLogin === 'admin' || state.users.some(x => x.username === newLogin))) {
+            if (newLogin && newLogin !== u.username && (newLogin === OWNER_CREDENTIALS.username || state.users.some(x => x.username === newLogin))) {
                 alert('Логин уже занят!'); return;
             }
             if (newLogin) { u.username = newLogin; currentUser.username = newLogin; }
@@ -1366,22 +1498,27 @@
             document.getElementById('adminAiInterval').value = state.aiIntervalSec;
         }
         function saveAdminCommission() {
+            if (!currentUser.isOwner) return;
             const v = parseFloat(document.getElementById('adminCommission').value);
             if (!isNaN(v) && v >= 0 && v <= 50) { state.commissionRate = v; saveState(); }
         }
         function saveAdminDefaultPrice() {
+            if (!currentUser.isOwner) return;
             const v = Number(document.getElementById('adminDefaultPrice').value);
             if (v >= 50) { state.defaultPrice = v; saveState(); }
         }
         function saveAdminDefaultCapacity() {
+            if (!currentUser.isOwner) return;
             const v = Number(document.getElementById('adminDefaultCapacity').value);
             if (v >= 10) { state.defaultCapacity = v; saveState(); }
         }
         function saveAdminTargetRatio() {
+            if (!currentUser.isOwner) return;
             const v = Number(document.getElementById('adminTargetRatio').value);
             if (v >= 85 && v <= 99) { state.defaultTargetRatio = v / 100; saveState(); }
         }
         function saveAdminAiInterval() {
+            if (!currentUser.isOwner) return;
             const v = Number(document.getElementById('adminAiInterval').value);
             if (v >= 1 && v <= 60) {
                 state.aiIntervalSec = v;
@@ -1403,6 +1540,7 @@
         }
 
         function openAddRouteModal() {
+            if (!currentUser.isOwner) { alert('Только владелец может добавлять рейсы. Войдите как владелец.'); return; }
             setRouteNowMSK();
             document.getElementById('newRouteDirection').innerHTML = '<option value="">— Новый маршрут —</option>' +
                 state.directions.map(d => `<option value="${d.id}">${d.number ? d.number + ' ' : ''}${d.name}</option>`).join('');
@@ -1429,6 +1567,7 @@
         }
         document.getElementById('addRouteForm').addEventListener('submit', (e) => {
             e.preventDefault();
+            if (!currentUser.isOwner) return;
             const dateVal = document.getElementById('newRouteDate').value;
             const timeVal = document.getElementById('newRouteTime').value;
             const [y, m, d] = dateVal.split('-');
@@ -1466,6 +1605,7 @@
         });
 
         function openAddDirectionModal() {
+            if (!currentUser.isOwner) { alert('Только владелец может добавлять маршруты.'); return; }
             document.getElementById('newDirCarrier').innerHTML =
                 state.carriers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
             document.getElementById('newDirPrice').value = state.defaultPrice;
@@ -1481,6 +1621,7 @@
         }
         document.getElementById('addDirectionForm').addEventListener('submit', (e) => {
             e.preventDefault();
+            if (!currentUser.isOwner) return;
             state.directions.push({
                 id: "d" + Date.now(),
                 number: document.getElementById('newDirNumber').value.trim(),
@@ -1495,6 +1636,7 @@
         });
 
         function openAddCarrierModal() {
+            if (!currentUser.isOwner) { alert('Только владелец может добавлять перевозчиков.'); return; }
             document.getElementById('addCarrierModal').classList.remove('hidden');
             document.getElementById('addCarrierModal').classList.add('flex');
         }
@@ -1504,6 +1646,7 @@
         }
         document.getElementById('addCarrierForm').addEventListener('submit', (e) => {
             e.preventDefault();
+            if (!currentUser.isOwner) return;
             state.carriers.push({
                 id: "c" + Date.now(),
                 name: document.getElementById('newCarrierName').value,
@@ -1515,6 +1658,7 @@
         });
 
         function openPriceModal(id) {
+            if (!currentUser.isOwner) { alert('Только владелец может менять цену.'); return; }
             const r = state.routes.find(x => x.id === id);
             if (!r) return;
             document.getElementById('priceRouteId').value = id;
@@ -1538,6 +1682,7 @@
         }
 
         function openDatetimeModal(id) {
+            if (!currentUser.isOwner) { alert('Только владелец может менять время рейса.'); return; }
             const r = state.routes.find(x => x.id === id);
             if (!r) return;
             document.getElementById('dtRouteId').value = id;
@@ -1590,7 +1735,6 @@
         function startAISimulation() {
             if (aiTimer) clearInterval(aiTimer);
             aiTimer = setInterval(() => {
-                // Используем реальный час по Москве для спроса
                 const mskHour = Number(new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', hour: '2-digit', hour12: false }).format(new Date()));
 
                 state.routes.forEach(r => {
@@ -1635,9 +1779,11 @@
         }
 
         // ---------- ИНИЦИАЛИЗАЦИЯ ----------
-        setAuthScreen(pendingScreenMode);
         applyScreenMode();
+        updateUserUI();
+        applyRoleVisibility();
         renderAll();
+        startAISimulation();
     </script>
 </body>
 </html>
